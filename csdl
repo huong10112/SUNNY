@@ -1,0 +1,154 @@
+-- Tạo database
+CREATE DATABASE StationeryStoreDB;
+GO
+
+USE StationeryStoreDB;
+
+CREATE TABLE Categories (
+    CategoryID INT IDENTITY(1,1) PRIMARY KEY,
+    CategoryCode VARCHAR(3) NULL,
+    CategoryName NVARCHAR(255) NULL,
+    Description NVARCHAR(1000) NULL,
+    IsActive BIT NULL DEFAULT 1,
+    CreatedDate DATETIME NULL DEFAULT GETDATE()
+);
+
+CREATE TABLE Suppliers (
+    SupplierID INT IDENTITY(1,1) PRIMARY KEY,
+    SupplierCode VARCHAR(6) NULL,
+    SupplierName NVARCHAR(255) NULL,
+    ContactInfo NVARCHAR(500) NULL,
+    IsActive BIT NULL DEFAULT 1,
+    CreatedDate DATETIME NULL DEFAULT GETDATE()
+);
+
+CREATE TABLE Products (
+    ProductID INT IDENTITY(1,1) PRIMARY KEY,
+
+    -- Thông tin chính
+    SKU VARCHAR(20) NULL,
+    ProductName NVARCHAR(255) NULL,
+
+    -- Phân loại
+    CategoryID INT NULL,
+    SupplierID INT NULL,
+
+    -- Giá
+    Price DECIMAL(18,2) NULL,
+    CostPrice DECIMAL(18,2) NULL,
+    Profit DECIMAL(18,2) NULL,
+
+    -- Kho
+    InitialStock INT NULL,
+    CurrentStock INT NULL,
+
+    -- Ảnh & mô tả
+    ImageURL NVARCHAR(500) NULL,
+    Description NVARCHAR(1000) NULL,
+
+    -- Trạng thái
+    IsActive BIT NULL DEFAULT 1,
+    IsDeleted BIT NULL DEFAULT 0,
+    DeletedDate DATETIME NULL,
+
+    -- Audit
+    CreatedDate DATETIME NULL DEFAULT GETDATE(),
+    ModifiedDate DATETIME NULL,
+    CreatedBy NVARCHAR(100) NULL,
+    ModifiedBy NVARCHAR(100) NULL,
+
+    -- Chỉ giữ ràng buộc quan hệ
+    CONSTRAINT FK_Products_Categories
+        FOREIGN KEY (CategoryID) REFERENCES Categories(CategoryID),
+
+    CONSTRAINT FK_Products_Suppliers
+        FOREIGN KEY (SupplierID) REFERENCES Suppliers(SupplierID)
+);
+
+CREATE TABLE Orders (
+    OrderID INT IDENTITY(1,1) PRIMARY KEY,
+    OrderDate DATETIME NULL DEFAULT GETDATE(),
+    CustomerName NVARCHAR(255) NULL,
+    Status VARCHAR(50) NULL
+);
+
+CREATE TABLE OrderDetails (
+    OrderDetailID INT IDENTITY(1,1) PRIMARY KEY,
+    OrderID INT NULL,
+    ProductID INT NULL,
+    Quantity INT NULL,
+    UnitPrice DECIMAL(18,2) NULL,
+
+    CONSTRAINT FK_OrderDetails_Orders
+        FOREIGN KEY (OrderID) REFERENCES Orders(OrderID),
+
+    CONSTRAINT FK_OrderDetails_Products
+        FOREIGN KEY (ProductID) REFERENCES Products(ProductID)
+);
+
+CREATE TABLE ProductHistory (
+    HistoryID INT IDENTITY(1,1) PRIMARY KEY,
+    ProductID INT NULL,
+    ChangedField NVARCHAR(100) NULL,
+    OldValue NVARCHAR(500) NULL,
+    NewValue NVARCHAR(500) NULL,
+    ChangedBy NVARCHAR(100) NULL,
+    ChangeDate DATETIME NULL DEFAULT GETDATE(),
+
+    CONSTRAINT FK_ProductHistory_Products
+        FOREIGN KEY (ProductID) REFERENCES Products(ProductID)
+);
+
+ALTER TABLE Categories
+ALTER COLUMN CategoryCode VARCHAR(5);
+
+INSERT INTO Categories (CategoryCode, CategoryName)
+VALUES
+('PEN', N'Bút viết'),
+('BOOK', N'Sách vở'),
+('NOT', N'Giấy note');
+
+INSERT INTO Suppliers (SupplierCode, SupplierName)
+VALUES
+('TLONG', N'Thiên Long'),
+('HP', N'Hồng Hà'),
+('STAP', N'Staples');
+
+INSERT INTO Products (
+    SKU, ProductName, CategoryID, SupplierID,
+    Price, CostPrice, Profit,
+    InitialStock, CurrentStock
+)
+VALUES
+(
+ 'PEN-TLONG-00001-BL',
+ N'Bút bi Thiên Long',
+ 5,   -- CategoryID thật
+ 1,   -- SupplierID thật
+ 15000, 10000, 5000,
+ 100, 50
+);
+select * from Suppliers
+INSERT INTO Products (
+    SKU, ProductName, CategoryID, SupplierID,
+    Price, CostPrice, Profit,
+    InitialStock, CurrentStock
+)
+VALUES
+(
+ 'PEN-TAN-00018-BL',
+ N'Bút bi Thiên Long',
+ 6,   -- CategoryID thật
+ 3,   -- SupplierID thật
+ 15000, 10000, 5000,
+ 100, 50
+);
+
+SELECT CategoryID, CategoryName, IsActive
+FROM Categories
+WHERE CategoryID = 1;
+
+UPDATE Categories
+SET IsActive = 1
+WHERE CategoryID = 1;
+select * from Categories
